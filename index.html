@@ -71,7 +71,7 @@ padding:26px;max-height:90vh;overflow-y:auto}
 .modal label{display:block;font-size:10px;letter-spacing:.2em;color:var(--dim2);margin:14px 0 6px}
 .modal input,.modal select,.modal textarea{width:100%;background:var(--bg);color:var(--ink);
 border:1px solid var(--line2);font-family:var(--mono);font-size:13px;padding:11px;outline:none}
-.modal :is(input,textarea,select):focus{border-color:var(--acc)}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:var(--acc)}
 .modal .btn{width:100%;margin-top:20px;padding:14px}
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--bg2);
 border:1px solid var(--acc);color:var(--acc);padding:12px 20px;font-size:12px;
@@ -139,120 +139,164 @@ color:var(--dim2);text-align:center}
   </div>
 </div>
 
-<div id="toast">✓</div>
+<div id="toast">OK</div>
 <footer>OPSGRID // STAY CURIOUS. HACK ETHICALLY.</footer>
 <script>
-const KEY='opsgrid_admin_events';
-const $=id=>document.getElementById(id);
-const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+var KEY = 'opsgrid_admin_events';
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  s = s || '';
+  return s.split('&').join('&amp;').split('<').join('&lt;').split('"').join('&quot;');
+}
 
-/* ---------- admin data (localStorage) ---------- */
-let events=JSON.parse(localStorage.getItem(KEY)||'[]');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(events));
+var events = [];
+try { events = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { events = []; }
+function save() { localStorage.setItem(KEY, JSON.stringify(events)); }
 
-/* ---------- detect mode from URL hash ---------- */
-const shareData=(location.hash.match(/#e=(.+)$/)||[])[1];
-const isAdmin=!shareData;
-document.body.classList.toggle('admin',isAdmin);
-$('modeTag').textContent=isAdmin?'// EDITOR MODE':'// PUBLIC VIEW';
-$('addBtn').style.display=isAdmin?'':'none';
-$('editBtn').style.display=isAdmin?'none':'';
-$('kick').textContent=isAdmin?'EDITOR — BUILD YOUR BOARD':'OPERATIONS FEED — LIVE';
-document.title=isAdmin?'OPSGRID — Editor':'OPSGRID — Cyber Event Dispatch';
+var shareData = (location.hash.match(/#e=(.+)$/) || [])[1];
+var isAdmin = !shareData;
+document.body.classList.toggle('admin', isAdmin);
+$('modeTag').textContent = isAdmin ? '// EDITOR MODE' : '// PUBLIC VIEW';
+$('addBtn').style.display = isAdmin ? '' : 'none';
+$('editBtn').style.display = isAdmin ? 'none' : '';
+$('kick').textContent = isAdmin ? 'EDITOR — BUILD YOUR BOARD' : 'OPERATIONS FEED — LIVE';
+document.title = isAdmin ? 'OPSGRID — Editor' : 'OPSGRID — Cyber Event Dispatch';
 
-/* ---------- modal ---------- */
-function openModal(){$('overlay').classList.add('open')}
-('overlay').onclick=e=>{if(e.target===('overlay'))$('overlay').classList.remove('open')};
-$('evForm').onsubmit=e=>{
+function openModal() { $('overlay').classList.add('open'); }
+function closeModal() { $('overlay').classList.remove('open'); }
+('overlay').onclick = function(e) { if (e.target ===('overlay')) closeModal(); };
+
+function onSubmit(e) {
   e.preventDefault();
-  events.push({t:fTitle.value,y:fType.value,
-    s:+new Date(fStart.value),e:fEnd.value?+new Date(fEnd.value):null,
-    l:fLoc.value,u:fUrl.value,d:fDesc.value});
-  save();e.target.reset();$('overlay').classList.remove('open');
-  toast('DISPATCH LOGGED ✓');render();buildLink();
-};
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2400)}
-function del(i){events.splice(i,1);save();render();buildLink()}
-function backToEditor(){location.hash='';location.reload()}
-
-/* ---------- share-link encoding ---------- */
-function encode(){
-  return btoa(unescape(encodeURIComponent(JSON.stringify(events))))
-    .replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+  events.push({
+    t: $('fTitle').value,
+    y: $('fType').value,
+    s: +new Date($('fStart').value),
+    e: (′fEnd′).value?+newDate(('fEnd').value ? +new Date((′fEnd′).value?+newDate(('fEnd').value) : null,
+    l: $('fLoc').value,
+    u: $('fUrl').value,
+    d: $('fDesc').value
+  });
+  save
+  (); $('evForm').reset();
+closeModal();
+toast('DISPATCH LOGGED');
+render();
+buildLink();
 }
-function decode(str){
-  try{return JSON.parse(decodeURIComponent(escape(
-    atob(str.replace(/-/g,'+').replace(/_/g,'/')))))}
-  catch{return null}
+$('evForm').addEventListener('submit', onSubmit);
+
+function toast(m) {
+var t = $('toast');
+t.textContent = m;
+t.classList.add('show');
+setTimeout(function() { t.classList.remove('show'); }, 2400);
 }
+function del(i) { events.splice(i, 1); save(); render(); buildLink(); }
+function backToEditor() { location.hash = ''; location.reload(); }
 
-function buildLink(){
-  if(!events.length){$('shareUrl').value='';return}
-  $('shareUrl').value=location.origin+location.pathname+'#e='+encode();
+function encode() {
+var json = JSON.stringify(events);
+var b64 = btoa(unescape(encodeURIComponent(json)));
+return b64.replace(/=+$/, '').split('+').join('-').split('/').join('');
 }
-
-function copyLink(){
-  if(!$('shareUrl').value){toast('ADD AT LEAST ONE EVENT FIRST');return}
-  navigator.clipboard.writeText($('shareUrl').value)
-    .then(()=>toast('LINK COPIED — SEND IT TO ANYONE ✓'))
-    .catch(()=>{$('shareUrl').select();document.execCommand('copy');toast('LINK COPIED ✓')});
+function decode(str) {
+try {
+var s = str.split('-').join('+').split('').join('/');
+return JSON.parse(decodeURIComponent(escape(atob(s))));
+} catch (e) { return null; }
 }
-function openShareTab(){(′shareUrl′).value?open(('shareUrl').value?open((′shareUrl′).value?open(('shareUrl').value):toast('ADD AN EVENT FIRST')}
-
-/* ---------- rendering ---------- */
-function state(e){const n=Date.now();
-  if(e.e&&n>=e.s&&n<=e.e)return'live';
-  return n<e.s?'upcoming':'past'}
-
-function cd(e){const n=Date.now(),s=state(e);
-  if(s==='live')return'🔴 LIVE NOW';
-  if(s==='past')return'COMPLETED';
-  let d=e.s-n,days=Math.floor(d/864e5);d%=864e5;
-  const h=Math.floor(d/36e5);d%=36e5;
-  const m=Math.floor(d/6e4),sec=Math.floor(d%6e4/1e3);
-  return 'T-'+days+'d '+h+'h '+m+'m '+sec+'s';}
-
-function render(){
-  const list=[...events].sort((a,b)=>a.s-b.s);
-  $('log').innerHTML=list.length?list.map((e,i)=>`
-    <div class="ev ${state(e)==='live'?'live':''}">
-      {isAdmin?`<button class="del" onclick="del({i})">✕ delete</button>`:''}
-      <span class="tag">${esc(e.y)}</span>
-      <h3>${esc(e.t)}</h3>
-      {e.d?`<p>{esc(e.d)}</p>`:''}
-      <div class="meta">
-        <span>🕒 ${new Date(e.s).toLocaleString()}</span>
-        <span>📍 ${esc(e.l)}</span>
-      </div>
-      {e.u?`<a href="{esc(e.u)}" target="_blank" rel="noopener">🔗 Register / details →</a>`:''}
-      <div class="cd">${cd(e)}</div>
-    </div>`).join(''):
-    `<div class="empty">
-      <div style="font-family:var(--disp);font-size:20px;color:var(--dim);margin-bottom:8px">No dispatches logged</div>
-      <div>${isAdmin?'Add your first event with “+ NEW DISPATCH”.':'This operator has not posted any events yet.'}</div>
-    </div>`;
-
-  $('sTotal').textContent=list.length;
-  $('sUp').textContent=list.filter(e=>state(e)==='upcoming').length;
-  $('sLive').textContent=list.filter(e=>state(e)==='live').length;
+function buildLink() {
+if (!events.length) { $('shareUrl').value = ''; return; }
+$('shareUrl').value = location.origin + location.pathname + '#e=' + encode();
+}
+function copyLink() {
+if (!$('shareUrl').value) { toast('ADD AN EVENT FIRST'); return; }
+$('shareUrl').select();
+document.execCommand('copy');
+toast('LINK COPIED');
+}
+function openShareTab() {
+if (('shareUrl').value) { window.open(('shareUrl').value); } else { toast('ADD AN EVENT FIRST'); }
 }
 
-/* ---------- live clock + tick ---------- */
-setInterval(()=>{
-  $('clock').textContent=new Date().toISOString().substr(11,8)+' UTC';
-  if(events.length)render();
-},1000);
+function state(e) {
+var n = Date.now();
+if (e.e && n >= e.s && n <= e.e) return 'live';
+return n < e.s ? 'upcoming' : 'past';
+}
+function cd(e) {
+var s = state(e);
+if (s === 'live') return 'LIVE NOW';
+if (s === 'past') return 'COMPLETED';
+var d = e.s - Date.now();
+var days = Math.floor(d / 86400000); d = d % 86400000;
+var h = Math.floor(d / 3600000); d = d % 3600000;
+var m = Math.floor(d / 60000);
+var sec = Math.floor((d % 60000) / 1000);
+return 'T-' + days + 'd ' + h + 'h ' + m + 'm ' + sec + 's';
+}
+function render() {
+var list = events.slice().sort(function(a, b) { return a.s - b.s; });
+var html = '';
+if (!list.length) {
+html = '
+No dispatches logged
+'
++ (isAdmin ? 'Add your first event with + NEW DISPATCH.' : 'This operator has not posted any events yet.')
++ '
+';
+} else {
+for (var i = 0; i < list.length; i++) {
+var e = list[i];
+var cls = state(e) === 'live' ? 'ev live' : 'ev';
+html += '
+';
+if (isAdmin) html += 'x delete';
+html += '' + esc(e.y) + '';
+html += '
+' + esc(e.t) + '
+';
+if (e.d) html += '
 
-/* ---------- boot ---------- */
-if(isAdmin){
-  buildLink();
-}else{
-  const data=decode(shareData);
-  if(data&&Array.isArray(data)){events=data}
-  else{$('log').innerHTML='<div class="empty">⚠ Invalid share link. Ask the sender to regenerate it.</div>'}
+' + esc(e.d) + '
+';
+html += '
+' + new Date(e.s).toLocaleString() + '' + esc(e.l) + '
+';
+if (e.u) html += 'Register / details →';
+html += '
+' + cd(e) + '
+';
+}
+}
+$('log').innerHTML = html;
+
+$('sTotal').textContent = list.length;
+$('sUp').textContent = list.filter(function(e) { return state(e) === 'upcoming'; }).length;
+$('sLive').textContent = list.filter(function(e) { return state(e) === 'live'; }).length;
+
+var dels = document.querySelectorAll('.del');
+for (var j = 0; j < dels.length; j++) {
+dels[j].onclick = function() { del(+this.getAttribute('data-i')); };
+}
+}
+
+setInterval(function() {
+$('clock').textContent = new Date().toISOString().substr(11, 8) + ' UTC';
+if (events.length) render();
+}, 1000);
+
+if (isAdmin) {
+buildLink();
+} else {
+var data = decode(shareData);
+if (data && data.length) { events = data; }
+else { $('log').innerHTML = '
+Invalid share link. Ask the sender to regenerate it.
+'; }
 }
 render();
-</script>
-</body>
-</html>
+
+``` 
+
