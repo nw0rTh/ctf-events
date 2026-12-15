@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OPSGRID - CTF Event Board</title>
+<style>
+body{background:#0a0c0a;color:#e9f2e6;font-family:monospace;font-size:14px;margin:0;padding:0 20px 60px}
+header{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #1e2620;flex-wrap:wrap}
+h1{color:#a8ff4d;font-size:22px;margin:0;flex:1}
+button{background:#a8ff4d;color:#0a0c0a;border:none;padding:10px 16px;font-family:monospace;font-weight:bold;cursor:pointer}
+.ev{border:1px solid #1e2620;border-left:4px solid #a8ff4d;background:#0e110e;padding:16px;margin:14px 0}
+.ev.live{border-left-color:#ff6b5e}
+.ev h3{margin:6px 0;color:#fff}
+.ev p,.meta{color:#8fa393;font-size:12px}
+.meta span{margin-right:16px}
+.tag{color:#a8ff4d;border:1px solid #5d9427;padding:2px 8px;font-size:11px}
+.ev.live .tag{color:#ff6b5e;border-color:#ff6b5e}
+.cd{margin-top:10px;color:#a8ff4d;font-weight:bold}
+.ev.live .cd{color:#ff6b5e}
+.del{background:none;color:#5c6f60;float:right;border:none;cursor:pointer}
+.del:hover{color:#ff6b5e}
+.empty{border:1px dashed #2a352c;padding:40px;text-align:center;color:#5c6f60}
+a{color:#a8ff4d}
+input,select,textarea{width:100%;background:#0a0c0a;color:#e9f2e6;border:1px solid #2a352c;padding:10px;margin:4px 0 12px;font-family:monospace;box-sizing:border-box}
+label{font-size:11px;color:#5c6f60;letter-spacing:1px;display:block}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center}
+#overlay.open{display:flex}
+#modal{background:#0e110e;border:1px solid #2a352c;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,100px);background:#0e110e;border:1px solid #a8ff4d;color:#a8ff4d;padding:12px 20px;transition:.3s}
+#toast.show{transform:translate(-50%,0)}
+.share{border:1px solid #a8ff4d;padding:14px;margin:20px 0;display:none}
+.admin .share{display:block}
+.share input{color:#a8ff4d}
+h2{color:#a8ff4d;font-size:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>OPS<span style="color:#e9f2e6">GRID</span></h1>
+<button id="addBtn">+ NEW DISPATCH</button>
+</header>
+<div class="share">
+<label>// SHARE LINK (contains all your events)</label>
+<input id="shareUrl" readonly>
+<button id="copyBtn">COPY LINK</button>
+</div>
+<h2>// Dispatch Log</h2>
+<div id="log"></div>
+<div id="overlay">
+<div id="modal">
+<h3>// New Dispatch</h3>
+<form id="evForm">
+<label>TITLE</label><input id="fTitle" required maxlength="90">
+<label>TYPE</label>
+<select id="fType"><option>CTF</option><option>WORKSHOP</option><option>TALK</option><option>MEETUP</option></select>
+<label>STARTS</label><input id="fStart" type="datetime-local" required>
+<label>ENDS (OPTIONAL)</label><input id="fEnd" type="datetime-local">
+<label>LOCATION / PLATFORM</label><input id="fLoc" required maxlength="120">
+<label>REGISTRATION LINK</label><input id="fUrl" type="url" placeholder="https://...">
+<label>BRIEFING</label><textarea id="fDesc" rows="3" maxlength="300"></textarea>
+<button>TRANSMIT DISPATCH</button>
+</form>
+</div>
+</div>
+<div id="toast">OK</div>
+<script>
+var KEY='opsgrid_events';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+var events=[];
+try{events=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(events))}
+var share=(location.hash.match(/#e=(.+)$/)||[])[1];
+var admin=!share;
+document.body.className=admin?'admin':'';
+if(!admin){
+$('addBtn').style.display='none';
+try{
+var s=share.split('-').join('+').split('_').join('/');
+events=JSON.parse(decodeURIComponent(escape(atob(s))))||[];
+}catch(e){events=[];$('log').innerHTML='<div class="empty">Invalid share link.</div>'}
+}
+('addBtn').onclick=function(){('overlay').classList.add('open')};
+('overlay').onclick=function(e){if(e.target.id==='overlay')('overlay').classList.remove('open')};
+$('evForm').onsubmit=function(e){
+e.preventDefault();
+events.push({t:(′fTitle′).value,y:('fTitle').value,y:(′fTitle′).value,y:('fType').value,s:+new Date((′fStart′).value),e:('fStart').value),e:(′fStart′).value),e:('fEnd').value?+new Date((′fEnd′).value):0,l:('fEnd').value):0,l:(′fEnd′).value):0,l:('fLoc').value,u:(′fUrl′).value,d:('fUrl').value,d:(′fUrl′).value,d:('fDesc').value});
+save();this.reset();$('overlay').classList.remove('open');
+toast('DISPATCH LOGGED');render();buildLink();
+};
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
+function encode(){
+var b=btoa(unescape(encodeURIComponent(JSON.stringify(events))));
+b=b.replace(/=+$/,'');
+b=b.split('+').join('-');
+b=b.split('/').join('_');
+return b;
+}
+function buildLink(){
+if(!admin||!events.length){$('shareUrl').value='';return}
+$('shareUrl').value=location.origin+location.pathname+'#e='+encode();
+}
+$('copyBtn').onclick=function(){
+if(!$('shareUrl').value){toast('ADD AN EVENT FIRST');return}
+$('shareUrl').select();document.execCommand('copy');toast('LINK COPIED');
+};
+function state(e){var n=Date.now();
+if(e.e&&n>=e.s&&n<=e.e)return'live';
+return n<e.s?'upcoming':'past'}
+function cd(e){var st=state(e);
+if(st==='live')return'LIVE NOW';
+if(st==='past')return'COMPLETED';
+var d=e.s-Date.now(),dd=Math.floor(d/864e5);d=d%864e5;
+var h=Math.floor(d/36e5);d=d%36e5;
+var m=Math.floor(d/6e4),sec=Math.floor((d%6e4)/1e3);
+return'T-'+dd+'d '+h+'h '+m+'m '+sec+'s'}
+function render(){
+if(!events.length){$('log').innerHTML='<div class="empty">No dispatches yet.</div>';return}
+var html='';
+events.slice().sort(function(a,b){return a.s-b.s}).forEach(function(e){
+var live=state(e)==='live';
+html+='<div class="ev'+(live?' live':'')+'">'
++(admin?'<button class="del">x</button>':'')
++'<span class="tag">'+esc(e.y)+'</span><h3>'+esc(e.t)+'</h3>'
++(e.d?'<p>'+esc(e.d)+'</p>':'')
++'<div class="meta"><span>'+new Date(e.s).toLocaleString()+'</span><span>'+esc(e.l)+'</span></div>'
++(e.u?'<a href="'+esc(e.u)+'" target="_blank">Register</a><br>':'')
++'<div class="cd">'+cd(e)+'</div></div>';
+});
+$('log').innerHTML=html;
+var ds=document.querySelectorAll('.del');
+for(var i=0;i<ds.length;i++)ds[i].onclick=function(){
+this.parentNode.parentNode.removeChild(this.parentNode);
+events.splice(i,1);save();render();buildLink()};
+}
+setInterval(function(){if(events.length)render()},1000);
+buildLink();
+render();
+</script>
+</body>
+</html>
