@@ -1,293 +1,258 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-	<title></title>
-	<meta name="generator" content="LibreOffice 25.2.3.2 (Linux)"/>
-	<meta name="created" content="2026-12-15T13:23:18.095853787"/>
-	<meta name="changed" content="2026-12-15T13:27:52.630831950"/>
-	<style type="text/css">
-		@page { size: 8.5in 11in; margin: 0.79in }
-		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
-		pre { background: transparent }
-		pre.western { font-family: "Liberation Mono", monospace; font-size: 10pt }
-		pre.cjk { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 10pt }
-		pre.ctl { font-family: "Liberation Mono", monospace; font-size: 10pt }
-		code.western { font-family: "Liberation Mono", monospace }
-		code.cjk { font-family: "Noto Sans Mono CJK SC", monospace }
-		code.ctl { font-family: "Liberation Mono", monospace }
-	</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPSGRID — Cyber Event Dispatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c0a;--bg2:#0e110e;--line:#1e2620;--line2:#2a352c;--ink:#e9f2e6;
+--dim:#8fa393;--dim2:#5c6f60;--acc:#a8ff4d;--accd:#5d9427;--red:#ff6b5e;
+--mono:'JetBrains Mono',monospace;--disp:'Space Grotesk',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px}
+::selection{background:var(--acc);color:#0a0c0a}
+header{display:flex;align-items:center;gap:16px;padding:0 24px;height:58px;
+background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:700;font-size:18px}
+.brand em{font-style:normal;color:var(--acc)}
+.mode{font-size:10px;letter-spacing:.2em;padding:4px 10px;border:1px solid var(--line2);color:var(--dim)}
+.mode.admin{border-color:var(--acc);color:var(--acc)}
+#clock{margin-left:auto;font-size:11px;color:var(--acc);display:none}
+.admin #clock{display:inline}
+.btn{background:var(--acc);color:#0a0c0a;border:none;cursor:pointer;font-family:var(--mono);
+font-weight:700;font-size:12px;letter-spacing:.1em;padding:10px 16px}
+.btn:hover{box-shadow:3px 3px 0 var(--accd)}
+.btn.ghost{background:none;color:var(--acc);border:1px solid var(--accd)}
+.btn.ghost:hover{border-color:var(--acc);box-shadow:none}
+.hero{padding:70px 24px 50px;max-width:1100px;margin:0 auto}
+.kicker{display:inline-block;font-size:11px;letter-spacing:.25em;color:var(--acc);
+border:1px solid var(--line2);padding:7px 14px}
+h1{font-family:var(--disp);font-size:clamp(38px,6.5vw,76px);line-height:1;margin:22px 0 16px;text-transform:uppercase}
+h1 span{color:transparent;-webkit-text-stroke:1.5px var(--acc)}
+.hero p{max-width:540px;color:var(--dim);line-height:1.7;font-size:13px}
+.strip{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+background:var(--bg2);flex-wrap:wrap}
+.strip div{flex:1;min-width:140px;padding:16px 24px;border-right:1px solid var(--line)}
+.strip .lbl{font-size:10px;letter-spacing:.22em;color:var(--dim2);margin-bottom:6px}
+.strip .val{font-family:var(--disp);font-size:24px;font-weight:700}
+.strip .acc{color:var(--acc)}
+.board{max-width:1100px;margin:0 auto;padding:50px 24px 100px}
+h2{font-family:var(--disp);font-size:26px;text-transform:uppercase;margin-bottom:20px}
+.ev{border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--bg2);
+padding:20px 22px;margin-bottom:14px;transition:transform .12s}
+.ev:hover{transform:translateX(4px)}
+.ev.live{border-left-color:var(--red)}
+.ev h3{font-family:var(--disp);font-size:20px;margin:8px 0}
+.ev p{color:var(--dim);font-size:12px;line-height:1.6;margin-bottom:10px}
+.tag{font-size:10px;letter-spacing:.2em;font-weight:700;border:1px solid var(--accd);
+color:var(--acc);padding:3px 9px}
+.ev.live .tag{border-color:var(--red);color:var(--red)}
+.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
+.cd{margin-top:12px;font-size:12px;color:var(--acc);font-weight:700}
+.ev.live .cd{color:var(--red)}
+.ev a{color:var(--acc);font-size:12px}
+.del{float:right;background:none;border:none;color:var(--dim2);cursor:pointer;
+font-family:var(--mono);font-size:11px}.del:hover{color:var(--red)}
+.empty{padding:60px 20px;text-align:center;color:var(--dim2);border:1px dashed var(--line2)}
+.sharebar{display:none;border:1px solid var(--acc);background:var(--bg2);padding:18px;margin-bottom:24px}
+.admin .sharebar{display:block}
+.sharebar .lbl{font-size:10px;letter-spacing:.22em;color:var(--acc);margin-bottom:10px}
+.sharebar .row{display:flex;gap:10px;flex-wrap:wrap}
+.sharebar input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line2);
+color:var(--acc);font-family:var(--mono);font-size:12px;padding:11px}
+.overlay{position:fixed;inset:0;background:rgba(5,7,5,.85);display:none;
+align-items:center;justify-content:center;padding:20px;z-index:100}
+.overlay.open{display:flex}
+.modal{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line2);
+padding:26px;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:var(--disp);margin-bottom:8px}
+.modal .sub{font-size:11px;color:var(--dim2);margin-bottom:10px}
+.modal label{display:block;font-size:10px;letter-spacing:.2em;color:var(--dim2);margin:14px 0 6px}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg);color:var(--ink);
+border:1px solid var(--line2);font-family:var(--mono);font-size:13px;padding:11px;outline:none}
+.modal :is(input,textarea,select):focus{border-color:var(--acc)}
+.modal .btn{width:100%;margin-top:20px;padding:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--bg2);
+border:1px solid var(--acc);color:var(--acc);padding:12px 20px;font-size:12px;
+transition:transform .3s;z-index:200;max-width:90vw}
+#toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:24px;font-size:10px;letter-spacing:.2em;
+color:var(--dim2);text-align:center}
+</style>
 </head>
-<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre class="western"><code class="western">&lt;!DOCTYPE html&gt;</code>
-<code class="western">&lt;html lang=&quot;en&quot;&gt;</code>
-<code class="western">&lt;head&gt;</code>
-<code class="western">&lt;meta charset=&quot;UTF-8&quot;&gt;</code>
-<code class="western">&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</code>
-<code class="western">&lt;title&gt;OPSGRID — Cyber Event Dispatch&lt;/title&gt;</code>
-<code class="western">&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;</code>
-<code class="western">&lt;style&gt;</code>
-<code class="western">:root{--bg:#0a0c0a;--bg2:#0e110e;--line:#1e2620;--line2:#2a352c;--ink:#e9f2e6;</code>
-<code class="western">--dim:#8fa393;--dim2:#5c6f60;--acc:#a8ff4d;--accd:#5d9427;--red:#ff6b5e;</code>
-<code class="western">--mono:'JetBrains Mono',monospace;--disp:'Space Grotesk',sans-serif}</code>
-<code class="western">*{margin:0;padding:0;box-sizing:border-box}</code>
-<code class="western">body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px}</code>
-<code class="western">::selection{background:var(--acc);color:#0a0c0a}</code>
-<code class="western">header{display:flex;align-items:center;gap:16px;padding:0 24px;height:58px;</code>
-<code class="western">background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap}</code>
-<code class="western">.brand{font-family:var(--disp);font-weight:700;font-size:18px}</code>
-<code class="western">.brand em{font-style:normal;color:var(--acc)}</code>
-<code class="western">.mode{font-size:10px;letter-spacing:.2em;padding:4px 10px;border:1px solid var(--line2);color:var(--dim)}</code>
-<code class="western">.mode.admin{border-color:var(--acc);color:var(--acc)}</code>
-<code class="western">#clock{margin-left:auto;font-size:11px;color:var(--acc);display:none}</code>
-<code class="western">.admin #clock{display:inline}</code>
-<code class="western">.btn{background:var(--acc);color:#0a0c0a;border:none;cursor:pointer;font-family:var(--mono);</code>
-<code class="western">font-weight:700;font-size:12px;letter-spacing:.1em;padding:10px 16px}</code>
-<code class="western">.btn:hover{box-shadow:3px 3px 0 var(--accd)}</code>
-<code class="western">.btn.ghost{background:none;color:var(--acc);border:1px solid var(--accd)}</code>
-<code class="western">.btn.ghost:hover{border-color:var(--acc);box-shadow:none}</code>
-<code class="western">.hero{padding:70px 24px 50px;max-width:1100px;margin:0 auto}</code>
-<code class="western">.kicker{display:inline-block;font-size:11px;letter-spacing:.25em;color:var(--acc);</code>
-<code class="western">border:1px solid var(--line2);padding:7px 14px}</code>
-<code class="western">h1{font-family:var(--disp);font-size:clamp(38px,6.5vw,76px);line-height:1;margin:22px 0 16px;text-transform:uppercase}</code>
-<code class="western">h1 span{color:transparent;-webkit-text-stroke:1.5px var(--acc)}</code>
-<code class="western">.hero p{max-width:540px;color:var(--dim);line-height:1.7;font-size:13px}</code>
-<code class="western">.strip{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);</code>
-<code class="western">background:var(--bg2);flex-wrap:wrap}</code>
-<code class="western">.strip div{flex:1;min-width:140px;padding:16px 24px;border-right:1px solid var(--line)}</code>
-<code class="western">.strip .lbl{font-size:10px;letter-spacing:.22em;color:var(--dim2);margin-bottom:6px}</code>
-<code class="western">.strip .val{font-family:var(--disp);font-size:24px;font-weight:700}</code>
-<code class="western">.strip .acc{color:var(--acc)}</code>
-<code class="western">.board{max-width:1100px;margin:0 auto;padding:50px 24px 100px}</code>
-<code class="western">h2{font-family:var(--disp);font-size:26px;text-transform:uppercase;margin-bottom:20px}</code>
-<code class="western">.ev{border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--bg2);</code>
-<code class="western">padding:20px 22px;margin-bottom:14px;transition:transform .12s}</code>
-<code class="western">.ev:hover{transform:translateX(4px)}</code>
-<code class="western">.ev.live{border-left-color:var(--red)}</code>
-<code class="western">.ev h3{font-family:var(--disp);font-size:20px;margin:8px 0}</code>
-<code class="western">.ev p{color:var(--dim);font-size:12px;line-height:1.6;margin-bottom:10px}</code>
-<code class="western">.tag{font-size:10px;letter-spacing:.2em;font-weight:700;border:1px solid var(--accd);</code>
-<code class="western">color:var(--acc);padding:3px 9px}</code>
-<code class="western">.ev.live .tag{border-color:var(--red);color:var(--red)}</code>
-<code class="western">.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--dim)}</code>
-<code class="western">.meta span svg{width:12px;height:12px;vertical-align:-1px;margin-right:5px;color:var(--dim2)}</code>
-<code class="western">.cd{margin-top:12px;font-size:12px;color:var(--acc);font-weight:700}</code>
-<code class="western">.ev.live .cd{color:var(--red)}</code>
-<code class="western">.ev a{color:var(--acc);font-size:12px}</code>
-<code class="western">.del{float:right;background:none;border:none;color:var(--dim2);cursor:pointer;</code>
-<code class="western">font-family:var(--mono);font-size:11px}.del:hover{color:var(--red)}</code>
-<code class="western">.empty{padding:60px 20px;text-align:center;color:var(--dim2);border:1px dashed var(--line2)}</code>
-<code class="western">.sharebar{display:none;border:1px solid var(--acc);background:var(--bg2);padding:18px;</code>
-<code class="western">margin-bottom:24px}</code>
-<code class="western">.admin .sharebar{display:block}</code>
-<code class="western">.sharebar .lbl{font-size:10px;letter-spacing:.22em;color:var(--acc);margin-bottom:10px}</code>
-<code class="western">.sharebar .row{display:flex;gap:10px;flex-wrap:wrap}</code>
-<code class="western">.sharebar input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line2);</code>
-<code class="western">color:var(--acc);font-family:var(--mono);font-size:12px;padding:11px}</code>
-<code class="western">.overlay{position:fixed;inset:0;background:rgba(5,7,5,.85);display:none;</code>
-<code class="western">align-items:center;justify-content:center;padding:20px;z-index:100}</code>
-<code class="western">.overlay.open{display:flex}</code>
-<code class="western">.modal{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line2);</code>
-<code class="western">padding:26px;max-height:90vh;overflow-y:auto}</code>
-<code class="western">.modal h3{font-family:var(--disp);margin-bottom:8px}</code>
-<code class="western">.modal .sub{font-size:11px;color:var(--dim2);margin-bottom:10px}</code>
-<code class="western">.modal label{display:block;font-size:10px;letter-spacing:.2em;color:var(--dim2);margin:14px 0 6px}</code>
-<code class="western">.modal input,.modal select,.modal textarea{width:100%;background:var(--bg);color:var(--ink);</code>
-<code class="western">border:1px solid var(--line2);font-family:var(--mono);font-size:13px;padding:11px;outline:none}</code>
-<code class="western">.modal :is(input,textarea,select):focus{border-color:var(--acc)}</code>
-<code class="western">.modal .btn{width:100%;margin-top:20px;padding:14px}</code>
-<code class="western">#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--bg2);</code>
-<code class="western">border:1px solid var(--acc);color:var(--acc);padding:12px 20px;font-size:12px;</code>
-<code class="western">transition:transform .3s;z-index:200;max-width:90vw}</code>
-<code class="western">#toast.show{transform:translate(-50%,0)}</code>
-<code class="western">footer{border-top:1px solid var(--line);padding:24px;font-size:10px;letter-spacing:.2em;</code>
-<code class="western">color:var(--dim2);text-align:center}</code>
-<code class="western">&lt;/style&gt;</code>
-<code class="western">&lt;/head&gt;</code>
-<code class="western">&lt;body&gt;</code>
+<body>
+<header>
+  <div class="brand">OPS<em>GRID</em></div>
+  <span class="mode" id="modeTag"></span>
+  <span id="clock">--:--:-- UTC</span>
+  <button class="btn" id="addBtn" onclick="openModal()">+ NEW DISPATCH</button>
+  <button class="btn ghost" id="editBtn" onclick="backToEditor()">CREATE YOUR OWN BOARD</button>
+</header>
 
-<code class="western">&lt;header&gt;</code>
-<code class="western">  </code><code class="western">&lt;div class=&quot;brand&quot;&gt;OPS&lt;em&gt;GRID&lt;/em&gt;&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;span class=&quot;mode&quot; id=&quot;modeTag&quot;&gt;&lt;/span&gt;</code>
-<code class="western">  </code><code class="western">&lt;span id=&quot;clock&quot;&gt;--:--:-- UTC&lt;/span&gt;</code>
-<code class="western">  </code><code class="western">&lt;button class=&quot;btn&quot; id=&quot;addBtn&quot; onclick=&quot;openModal()&quot;&gt;+ NEW DISPATCH&lt;/button&gt;</code>
-<code class="western">  </code><code class="western">&lt;button class=&quot;btn ghost&quot; id=&quot;editBtn&quot; onclick=&quot;backToAdmin()&quot;&gt;← BACK TO EDITOR&lt;/button&gt;</code>
-<code class="western">&lt;/header&gt;</code>
+<section class="hero">
+  <div class="kicker" id="kick">OPERATIONS FEED</div>
+  <h1>Host the <span>Breach.</span></h1>
+  <p>Dispatch board for CTFs, workshops and cyber meetups. Build your board here, then share one link — the events travel inside the URL itself. No accounts, no backend.</p>
+</section>
 
-<code class="western">&lt;section class=&quot;hero&quot;&gt;</code>
-<code class="western">  </code><code class="western">&lt;div class=&quot;kicker&quot; id=&quot;kick&quot;&gt;OPERATIONS FEED&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;h1&gt;Host the &lt;span&gt;Breach.&lt;/span&gt;&lt;/h1&gt;</code>
-<code class="western">  </code><code class="western">&lt;p id=&quot;heroP&quot;&gt;Dispatch board for CTFs, workshops and cyber meetups. Build your board here, then share one link — the events travel inside the URL itself. No accounts, no backend.&lt;/p&gt;</code>
-<code class="western">&lt;/section&gt;</code>
+<div class="strip">
+  <div><div class="lbl">TOTAL OPS</div><div class="val" id="sTotal">0</div></div>
+  <div><div class="lbl">UPCOMING</div><div class="val acc" id="sUp">0</div></div>
+  <div><div class="lbl">LIVE NOW</div><div class="val" style="color:var(--red)" id="sLive">0</div></div>
+</div>
 
-<code class="western">&lt;div class=&quot;strip&quot;&gt;</code>
-<code class="western">  </code><code class="western">&lt;div&gt;&lt;div class=&quot;lbl&quot;&gt;TOTAL OPS&lt;/div&gt;&lt;div class=&quot;val&quot; id=&quot;sTotal&quot;&gt;0&lt;/div&gt;&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;div&gt;&lt;div class=&quot;lbl&quot;&gt;UPCOMING&lt;/div&gt;&lt;div class=&quot;val acc&quot; id=&quot;sUp&quot;&gt;0&lt;/div&gt;&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;div&gt;&lt;div class=&quot;lbl&quot;&gt;LIVE NOW&lt;/div&gt;&lt;div class=&quot;val&quot; style=&quot;color:var(--red)&quot; id=&quot;sLive&quot;&gt;0&lt;/div&gt;&lt;/div&gt;</code>
-<code class="western">&lt;/div&gt;</code>
+<main class="board">
+  <div class="sharebar">
+    <div class="lbl">// SHARE LINK — CONTAINS ALL YOUR EVENTS. COPY &amp; SEND IT.</div>
+    <div class="row">
+      <input id="shareUrl" readonly>
+      <button class="btn" onclick="copyLink()">COPY LINK</button>
+      <button class="btn ghost" onclick="openShareTab()">PREVIEW</button>
+    </div>
+  </div>
+  <h2>// Dispatch Log</h2>
+  <div id="log"></div>
+</main>
 
-<code class="western">&lt;main class=&quot;board&quot;&gt;</code>
-<code class="western">  </code><code class="western">&lt;div class=&quot;sharebar&quot;&gt;</code>
-<code class="western">    </code><code class="western">&lt;div class=&quot;lbl&quot;&gt;// SHARE LINK — CONTAINS ALL YOUR EVENTS. COPY &amp;amp; SEND IT.&lt;/div&gt;</code>
-<code class="western">    </code><code class="western">&lt;div class=&quot;row&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;shareUrl&quot; readonly&gt;</code>
-<code class="western">      </code><code class="western">&lt;button class=&quot;btn&quot; onclick=&quot;copyLink()&quot;&gt;COPY LINK&lt;/button&gt;</code>
-<code class="western">      </code><code class="western">&lt;button class=&quot;btn ghost&quot; onclick=&quot;openShareTab()&quot;&gt;PREVIEW&lt;/button&gt;</code>
-<code class="western">    </code><code class="western">&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;/div&gt;</code>
-<code class="western">  </code><code class="western">&lt;h2&gt;// Dispatch Log&lt;/h2&gt;</code>
-<code class="western">  </code><code class="western">&lt;div id=&quot;log&quot;&gt;&lt;/div&gt;</code>
-<code class="western">&lt;/main&gt;</code>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>// New Dispatch</h3>
+    <div class="sub">Saved locally. Generate the share link when your board is ready.</div>
+    <form id="evForm">
+      <label>TITLE</label>
+      <input id="fTitle" required maxlength="90" placeholder="Nightfall CTF — Beginner Bracket">
+      <label>TYPE</label>
+      <select id="fType"><option>CTF</option><option>WORKSHOP</option><option>TALK</option><option>MEETUP</option></select>
+      <label>STARTS</label>
+      <input id="fStart" type="datetime-local" required>
+      <label>ENDS (OPTIONAL)</label>
+      <input id="fEnd" type="datetime-local">
+      <label>LOCATION / PLATFORM</label>
+      <input id="fLoc" required maxlength="120" placeholder="cyberrange.example.com or Room B-104">
+      <label>REGISTRATION LINK</label>
+      <input id="fUrl" type="url" placeholder="https://...">
+      <label>BRIEFING</label>
+      <textarea id="fDesc" maxlength="300" rows="3" placeholder="Categories, difficulty, prizes..."></textarea>
+      <button class="btn">TRANSMIT DISPATCH</button>
+    </form>
+  </div>
+</div>
 
-<code class="western">&lt;div class=&quot;overlay&quot; id=&quot;overlay&quot;&gt;</code>
-<code class="western">  </code><code class="western">&lt;div class=&quot;modal&quot;&gt;</code>
-<code class="western">    </code><code class="western">&lt;h3&gt;// New Dispatch&lt;/h3&gt;</code>
-<code class="western">    </code><code class="western">&lt;div class=&quot;sub&quot;&gt;Saved locally. Generate the share link when your board is ready.&lt;/div&gt;</code>
-<code class="western">    </code><code class="western">&lt;form id=&quot;evForm&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;TITLE&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;fTitle&quot; required maxlength=&quot;90&quot; placeholder=&quot;Nightfall CTF — Beginner Bracket&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;TYPE&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;select id=&quot;fType&quot;&gt;&lt;option&gt;CTF&lt;/option&gt;&lt;option&gt;WORKSHOP&lt;/option&gt;&lt;option&gt;TALK&lt;/option&gt;&lt;option&gt;MEETUP&lt;/option&gt;&lt;/select&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;STARTS&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;fStart&quot; type=&quot;datetime-local&quot; required&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;ENDS (OPTIONAL)&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;fEnd&quot; type=&quot;datetime-local&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;LOCATION / PLATFORM&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;fLoc&quot; required maxlength=&quot;120&quot; placeholder=&quot;cyberrange.example.com or Room B-104&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;REGISTRATION LINK&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;input id=&quot;fUrl&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;label&gt;BRIEFING&lt;/label&gt;</code>
-<code class="western">      </code><code class="western">&lt;textarea id=&quot;fDesc&quot; maxlength=&quot;300&quot; rows=&quot;3&quot; placeholder=&quot;Categories, difficulty, prizes...&quot;&gt;&lt;/textarea&gt;</code>
-<code class="western">      </code><code class="western">&lt;button class=&quot;btn&quot;&gt;TRANSMIT DISPATCH&lt;/button&gt;</code>
-<code class="western">    </code><code class="western">&lt;/form&gt;</code>
-<code class="western">  </code><code class="western">&lt;/div&gt;</code>
-<code class="western">&lt;/div&gt;</code>
+<div id="toast">✓</div>
+<footer>OPSGRID // STAY CURIOUS. HACK ETHICALLY.</footer>
+<script>
+const KEY='opsgrid_admin_events';
+const $=id=>document.getElementById(id);
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
-<code class="western">&lt;div id=&quot;toast&quot;&gt;✓&lt;/div&gt;</code>
-<code class="western">&lt;footer&gt;OPSGRID // STAY CURIOUS. HACK ETHICALLY.&lt;/footer&gt;</code>
+/* ---------- admin data (localStorage) ---------- */
+let events=JSON.parse(localStorage.getItem(KEY)||'[]');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(events));
 
-<code class="western">&lt;script&gt;</code>
-<code class="western">const KEY='opsgrid_admin_events';</code>
-<code class="western">const $=id=&gt;document.getElementById(id);</code>
-<code class="western">const esc=s=&gt;(s||'').replace(/&amp;/g,'&amp;amp;').replace(/&lt;/g,'&amp;lt;').replace(/&quot;/g,'&amp;quot;');</code>
+/* ---------- detect mode from URL hash ---------- */
+const shareData=(location.hash.match(/#e=(.+)$/)||[])[1];
+const isAdmin=!shareData;
+document.body.classList.toggle('admin',isAdmin);
+$('modeTag').textContent=isAdmin?'// EDITOR MODE':'// PUBLIC VIEW';
+$('addBtn').style.display=isAdmin?'':'none';
+$('editBtn').style.display=isAdmin?'none':'';
+$('kick').textContent=isAdmin?'EDITOR — BUILD YOUR BOARD':'OPERATIONS FEED — LIVE';
+document.title=isAdmin?'OPSGRID — Editor':'OPSGRID — Cyber Event Dispatch';
 
-<code class="western">/* ---------- admin data (localStorage) ---------- */</code>
-<code class="western">let events=JSON.parse(localStorage.getItem(KEY)||'[]');</code>
-<code class="western">const save=()=&gt;localStorage.setItem(KEY,JSON.stringify(events));</code>
+/* ---------- modal ---------- */
+function openModal(){$('overlay').classList.add('open')}
+('overlay').onclick=e=>{if(e.target===('overlay'))$('overlay').classList.remove('open')};
+$('evForm').onsubmit=e=>{
+  e.preventDefault();
+  events.push({t:fTitle.value,y:fType.value,
+    s:+new Date(fStart.value),e:fEnd.value?+new Date(fEnd.value):null,
+    l:fLoc.value,u:fUrl.value,d:fDesc.value});
+  save();e.target.reset();$('overlay').classList.remove('open');
+  toast('DISPATCH LOGGED ✓');render();buildLink();
+};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400)}
+function del(i){events.splice(i,1);save();render();buildLink()}
+function backToEditor(){location.hash='';location.reload()}
 
-<code class="western">/* ---------- detect mode from URL hash ---------- */</code>
-<code class="western">const shareData=(location.hash.match(/#e=(.+)$/)||[])[1];</code>
-<code class="western">const isAdmin=!shareData;</code>
-<code class="western">document.body.classList.toggle('admin',isAdmin);</code>
-<code class="western">$('modeTag').textContent=isAdmin?'// EDITOR MODE':'// PUBLIC VIEW';</code>
-<code class="western">$('addBtn').style.display=isAdmin?'':'none';</code>
-<code class="western">$('editBtn').style.display=isAdmin?'none':'';</code>
-<code class="western">$('kick').textContent=isAdmin?'EDITOR — BUILD YOUR BOARD':'OPERATIONS FEED — LIVE';</code>
-<code class="western">document.title=isAdmin?'OPSGRID — Editor':'OPSGRID — Cyber Event Dispatch';</code>
+/* ---------- share-link encoding ---------- */
+function encode(){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(events))))
+    .replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+}
+function decode(str){
+  try{return JSON.parse(decodeURIComponent(escape(
+    atob(str.replace(/-/g,'+').replace(/_/g,'/')))))}
+  catch{return null}
+}
 
-<code class="western">/* ---------- modal ---------- */</code>
-<code class="western">function openModal(){$('overlay').classList.add('open')}</code>
-<code class="western">('overlay').onclick=e=&gt;{if(e.target===('overlay'))$('overlay').classList.remove('open')};</code>
-<code class="western">$('evForm').onsubmit=e=&gt;{</code>
-<code class="western">  </code><code class="western">e.preventDefault();</code>
-<code class="western">  </code><code class="western">events.push({t:fTitle.value,y:fType.value,</code>
-<code class="western">    </code><code class="western">s:+new Date(fStart.value),e:fEnd.value?+new Date(fEnd.value):null,</code>
-<code class="western">    </code><code class="western">l:fLoc.value,u:fUrl.value,d:fDesc.value});</code>
-<code class="western">  </code><code class="western">save();e.target.reset();$('overlay').classList.remove('open');</code>
-<code class="western">  </code><code class="western">toast('DISPATCH LOGGED ✓');render();buildLink();</code>
-<code class="western">};</code>
-<code class="western">function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');</code>
-<code class="western">  </code><code class="western">setTimeout(()=&gt;t.classList.remove('show'),2400)}</code>
-<code class="western">function del(i){events.splice(i,1);save();render();buildLink()}</code>
+function buildLink(){
+  if(!events.length){$('shareUrl').value='';return}
+  $('shareUrl').value=location.origin+location.pathname+'#e='+encode();
+}
 
-<code class="western">/* ---------- share-link encoding ---------- */</code>
-<code class="western">function encode(){return btoa(unescape</code>
-<code class="western">(encodeURIComponent(JSON.stringify(events)))).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');</code>
-<code class="western">}</code>
-<code class="western">function decode(str){</code>
-<code class="western">  </code><code class="western">try{return JSON.parse(decodeURIComponent(escape(</code>
-<code class="western">    </code><code class="western">atob(str.replace(/-/g,'+').replace(/_/g,'/')))))}</code>
-<code class="western">  </code><code class="western">catch{return null}</code>
-<code class="western">}</code>
+function copyLink(){
+  if(!$('shareUrl').value){toast('ADD AT LEAST ONE EVENT FIRST');return}
+  navigator.clipboard.writeText($('shareUrl').value)
+    .then(()=>toast('LINK COPIED — SEND IT TO ANYONE ✓'))
+    .catch(()=>{$('shareUrl').select();document.execCommand('copy');toast('LINK COPIED ✓')});
+}
+function openShareTab(){(′shareUrl′).value?open(('shareUrl').value?open((′shareUrl′).value?open(('shareUrl').value):toast('ADD AN EVENT FIRST')}
 
-<code class="western">function buildLink(){</code>
-<code class="western">  </code><code class="western">if(!events.length){$('shareUrl').value='';return}</code>
-<code class="western">  </code><code class="western">$('shareUrl').value=location.origin+location.pathname+'#e='+encode();</code>
-<code class="western">}</code>
+/* ---------- rendering ---------- */
+function state(e){const n=Date.now();
+  if(e.e&&n>=e.s&&n<=e.e)return'live';
+  return n<e.s?'upcoming':'past'}
 
-<code class="western">function copyLink(){</code>
-<code class="western">  </code><code class="western">if(!$('shareUrl').value){toast('ADD AT LEAST ONE EVENT FIRST');return}</code>
-<code class="western">  </code><code class="western">navigator.clipboard.writeText($('shareUrl').value)</code>
-<code class="western">    </code><code class="western">.then(()=&gt;toast('LINK COPIED — SEND IT TO ANYONE ✓'))</code>
-<code class="western">    </code><code class="western">.catch(()=&gt;{$('shareUrl').select();document.execCommand('copy');toast('LINK COPIED ✓')});</code>
-<code class="western">}</code>
-<code class="western">function openShareTab(){(′shareUrl′).value?open(('shareUrl').value?open((′shareUrl′).value?open(('shareUrl').value):toast('ADD AN EVENT FIRST')}</code>
+function cd(e){const n=Date.now(),s=state(e);
+  if(s==='live')return'🔴 LIVE NOW';
+  if(s==='past')return'COMPLETED';
+  let d=e.s-n,days=Math.floor(d/864e5);d%=864e5;
+  const h=Math.floor(d/36e5);d%=36e5;
+  const m=Math.floor(d/6e4),sec=Math.floor(d%6e4/1e3);
+  return 'T-'+days+'d '+h+'h '+m+'m '+sec+'s';}
 
-<code class="western">/* ---------- rendering ---------- */</code>
-<code class="western">function state(e){const n=Date.now();</code>
-<code class="western">  </code><code class="western">if(e.e&amp;&amp;n&gt;=e.s&amp;&amp;n&lt;=e.e)return'live';</code>
-<code class="western">  </code><code class="western">return n&lt;e.s?'upcoming':'past'}</code>
+function render(){
+  const list=[...events].sort((a,b)=>a.s-b.s);
+  $('log').innerHTML=list.length?list.map((e,i)=>`
+    <div class="ev ${state(e)==='live'?'live':''}">
+      {isAdmin?`<button class="del" onclick="del({i})">✕ delete</button>`:''}
+      <span class="tag">${esc(e.y)}</span>
+      <h3>${esc(e.t)}</h3>
+      {e.d?`<p>{esc(e.d)}</p>`:''}
+      <div class="meta">
+        <span>🕒 ${new Date(e.s).toLocaleString()}</span>
+        <span>📍 ${esc(e.l)}</span>
+      </div>
+      {e.u?`<a href="{esc(e.u)}" target="_blank" rel="noopener">🔗 Register / details →</a>`:''}
+      <div class="cd">${cd(e)}</div>
+    </div>`).join(''):
+    `<div class="empty">
+      <div style="font-family:var(--disp);font-size:20px;color:var(--dim);margin-bottom:8px">No dispatches logged</div>
+      <div>${isAdmin?'Add your first event with “+ NEW DISPATCH”.':'This operator has not posted any events yet.'}</div>
+    </div>`;
 
-<code class="western">function cd(e){const n=Date.now(),s=state(e);</code>
-<code class="western">  </code><code class="western">if(s==='live')return'🔴 LIVE NOW';</code>
-<code class="western">  </code><code class="western">if(s==='past')return'COMPLETED';</code>
-<code class="western">  </code><code class="western">let d=e.s-n,days=Math.floor(d/864e5);d%=864e5;</code>
-<code class="western">  </code><code class="western">const h=Math.floor(d/36e5);d%=36e5;</code>
-<code class="western">  </code><code class="western">const m=Math.floor(d/6e4),sec=Math.floor(d%6e4/1e3);</code>
-<code class="western">  </code><code class="western">return `T-daysd{days}ddaysd{h}h mm{m}mmm{sec}s`}</code>
+  $('sTotal').textContent=list.length;
+  $('sUp').textContent=list.filter(e=>state(e)==='upcoming').length;
+  $('sLive').textContent=list.filter(e=>state(e)==='live').length;
+}
 
-<code class="western">const ico={clock:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/&gt;&lt;path d=&quot;M12 7v5l3 3&quot;/&gt;&lt;/svg&gt;',</code>
-<code class="western">loc:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;&gt;&lt;path d=&quot;M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;10&quot; r=&quot;2.5&quot;/&gt;&lt;/svg&gt;'};</code>
+/* ---------- live clock + tick ---------- */
+setInterval(()=>{
+  $('clock').textContent=new Date().toISOString().substr(11,8)+' UTC';
+  if(events.length)render();
+},1000);
 
-<code class="western">function render(){</code>
-<code class="western">  </code><code class="western">const list=[...events].sort((a,b)=&gt;a.s-b.s);</code>
-<code class="western">  </code><code class="western">$('log').innerHTML=list.length?list.map((e,i)=&gt;`</code>
-<code class="western">    </code><code class="western">&lt;div class=&quot;ev ${state(e)==='live'?'live':''}&quot;&gt;</code>
-<code class="western">      </code><code class="western">{isAdmin?`&lt;button class=&quot;del&quot; onclick=&quot;del({i})&quot;&gt;✕ delete&lt;/button&gt;`:''}</code>
-<code class="western">      </code><code class="western">&lt;span class=&quot;tag&quot;&gt;${esc(e.y)}&lt;/span&gt;</code>
-<code class="western">      </code><code class="western">&lt;h3&gt;${esc(e.t)}&lt;/h3&gt;</code>
-<code class="western">      </code><code class="western">{e.d?`&lt;p&gt;{esc(e.d)}&lt;/p&gt;`:''}</code>
-<code class="western">      </code><code class="western">&lt;div class=&quot;meta&quot;&gt;</code>
-<code class="western">        </code><code class="western">&lt;span&gt;ico.clock{ico.clock}ico.clock{new Date(e.s).toLocaleString()}&lt;/span&gt;</code>
-<code class="western">        </code><code class="western">&lt;span&gt;ico.loc{ico.loc}ico.loc{esc(e.l)}&lt;/span&gt;</code>
-<code class="western">      </code><code class="western">&lt;/div&gt;</code>
-<code class="western">      </code><code class="western">{e.u?`&lt;a href=&quot;{esc(e.u)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;🔗 Register / details →&lt;/a&gt;`:''}</code>
-<code class="western">      </code><code class="western">&lt;div class=&quot;cd&quot;&gt;${cd(e)}&lt;/div&gt;</code>
-<code class="western">    </code><code class="western">&lt;/div&gt;`).join(''):</code>
-<code class="western">    </code><code class="western">`&lt;div class=&quot;empty&quot;&gt;</code>
-<code class="western">      </code><code class="western">&lt;div style=&quot;font-family:var(--disp);font-size:20px;color:var(--dim);margin-bottom:8px&quot;&gt;No dispatches logged&lt;/div&gt;</code>
-<code class="western">      </code><code class="western">&lt;div&gt;${isAdmin?'Add your first event with “+ NEW DISPATCH”.':'This operator has not posted any events yet.'}&lt;/div&gt;</code>
-<code class="western">    </code><code class="western">&lt;/div&gt;`;</code>
-
-<code class="western">  </code><code class="western">$('sTotal').textContent=list.length;</code>
-<code class="western">  </code><code class="western">$('sUp').textContent=list.filter(e=&gt;state(e)==='upcoming').length;</code>
-<code class="western">  </code><code class="western">$('sLive').textContent=list.filter(e=&gt;state(e)==='live').length;</code>
-<code class="western">}</code>
-
-<code class="western">/* ---------- live clock + tick ---------- */</code>
-<code class="western">setInterval(()=&gt;{</code>
-<code class="western">  </code><code class="western">$('clock').textContent=new Date().toISOString().substr(11,8)+' UTC';</code>
-<code class="western">  </code><code class="western">if(events.length)render();</code>
-<code class="western">},1000);</code>
-
-<code class="western">/* ---------- boot ---------- */</code>
-<code class="western">if(isAdmin){</code>
-<code class="western">  </code><code class="western">buildLink();</code>
-<code class="western">}else{</code>
-<code class="western">  </code><code class="western">const data=decode(shareData);</code>
-<code class="western">  </code><code class="western">if(data&amp;&amp;Array.isArray(data)){events=data;render()}</code>
-<code class="western">  </code><code class="western">else{$('log').innerHTML='&lt;div class=&quot;empty&quot;&gt;⚠ Invalid share link. Ask the sender to regenerate it.&lt;/div&gt;'}</code>
-<code class="western">  </code><code class="western">// Public visitors get a &quot;open editor&quot; escape hatch</code>
-<code class="western">  </code><code class="western">const eb=document.createElement('button');</code>
-<code class="western">  </code><code class="western">eb.className='btn ghost';eb.textContent='CREATE YOUR OWN BOARD';</code>
-<code class="western">  </code><code class="western">eb.onclick=()=&gt;{location.hash='';location.reload()};</code>
-<code class="western">  </code><code class="western">$('log').after(eb);</code>
-<code class="western">}</code>
-<code class="western">render();</code>
-<code class="western">&lt;/script&gt;</code>
-<code class="western">&lt;/body&gt;</code>
-<code class="western">&lt;/html&gt;</code></pre><p style="line-height: 100%; margin-bottom: 0in">
-<br/>
-
-</p>
+/* ---------- boot ---------- */
+if(isAdmin){
+  buildLink();
+}else{
+  const data=decode(shareData);
+  if(data&&Array.isArray(data)){events=data}
+  else{$('log').innerHTML='<div class="empty">⚠ Invalid share link. Ask the sender to regenerate it.</div>'}
+}
+render();
+</script>
 </body>
 </html>
